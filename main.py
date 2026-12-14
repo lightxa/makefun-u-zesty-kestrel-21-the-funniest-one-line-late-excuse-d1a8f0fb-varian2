@@ -1,34 +1,35 @@
-"""Write one single-sentence excuse for being late to /output/entry.txt."""
+"""Deterministic one line late excuse entry writer."""
 
 from pathlib import Path
 
-ENTRY = (
-    "Sorry I'm late, I locked myself out taking the bins out in my "
-    "slippers and had to fish my keys back through the cat flap "
-    "with a coat hanger."
+OUTPUT_PATH = Path("/output/entry.txt")
+
+# The excuse is assembled from ordered fragments so the final
+# sentence stays exact while the construction remains explicit.
+FRAGMENTS = (
+    "Sorry I'm late,",
+    "I locked myself out",
+    "taking the bins out",
+    "in my slippers",
+    "and had to fish my keys back",
+    "through the cat flap",
+    "with a coat hanger.",
 )
 
 
-def candidate_paths():
-    """Preferred harness path first, then local fallbacks for testing."""
-    here = Path(__file__).resolve().parent
-    return [
-        Path("/output/entry.txt"),
-        here / "output" / "entry.txt",
-        Path.cwd() / "output" / "entry.txt",
-    ]
+def build_entry() -> str:
+    """Join the fragments into a single line."""
+    return " ".join(FRAGMENTS)
 
 
-def main():
-    last_error = None
-    for path in candidate_paths():
-        try:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(ENTRY, encoding="utf-8")
-            return
-        except OSError as error:  # /output may be unavailable locally
-            last_error = error
-    raise last_error
+def write_entry(destination: Path = OUTPUT_PATH) -> None:
+    """Write the entry as one line, creating the folder if needed."""
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(build_entry() + "\n", encoding="utf-8")
+
+
+def main() -> None:
+    write_entry()
 
 
 if __name__ == "__main__":
